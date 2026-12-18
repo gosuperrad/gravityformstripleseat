@@ -17,6 +17,10 @@ add-ons you already know: configure the account once, then add a feed per form.
   lead form by ID.
 - **Full field mapping** — name, email, phone, company, event description, event date,
   start/end time, guest count, location ID, and additional information.
+- **Tripleseat custom fields** — map any form field to a Tripleseat custom field by its
+  ID (for example a "Budget Range" drop-down).
+- **Extra information** — append answers Tripleseat has no lead field for, such as
+  "How did you hear about us?", to Additional Information as `Label: answer` lines.
 - **First-class UTM / GCLID capture** — persists `utm_source`, `utm_medium`,
   `utm_campaign`, `utm_term`, `utm_content`, and `gclid` across page views (first-party
   cookie, last-touch, 30 days) and feeds them into Tripleseat's `campaign_*` / `gclid`

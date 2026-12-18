@@ -106,6 +106,17 @@ To pass them to Tripleseat:
   | `utm_content`        | Campaign Content          |
   | `gclid`              | Google Click ID           |
 
+- **Custom Fields** (optional) — one row per Tripleseat custom field. Choose
+  **Add Custom Key**, enter the custom field's numeric ID, and pick the form field
+  that holds its value. The ID is on the custom field's settings in Tripleseat, or
+  Tripleseat support can confirm it. For a drop-down custom field, give the form
+  field the same choices as Tripleseat, word for word: a value Tripleseat doesn't
+  recognise may be rejected or dropped.
+- **Extra Information** (optional) — one row per answer to append to Additional
+  Information. Enter a label as the key (e.g. `How did you hear about us?`) and pick
+  the form field. Each non-empty answer is added as a `Label: answer` line after
+  whatever is mapped to Additional Information. Use this for questions Tripleseat
+  has no lead field for, including an "Other, please specify" text field.
 - **Condition** (optional) — only send to Tripleseat when a condition is met.
 
 Save the feed.
