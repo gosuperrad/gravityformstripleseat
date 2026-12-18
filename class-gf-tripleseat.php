@@ -76,7 +76,15 @@ class GF_Tripleseat extends GFFeedAddOn
         $body = array_merge(
             $this->map_lead_values($feed, 'leadFields', $form, $entry),
             $this->map_lead_values($feed, 'campaignFields', $form, $entry),
+            $this->map_custom_field_values($feed, $form, $entry),
         );
+
+        $extra_info = $this->build_extra_information($feed, $form, $entry);
+
+        if ($extra_info !== '') {
+            $existing                             = (string) ($body['lead[additional_information]'] ?? '');
+            $body['lead[additional_information]'] = $existing === '' ? $extra_info : $existing . "\n\n" . $extra_info;
+        }
 
         if (empty($body['lead[email_address]'])) {
             $this->fail_feed(esc_html__('Email address is empty; Tripleseat lead not sent.', 'gravityformstripleseat'), $feed, $entry, $form);
@@ -283,6 +291,81 @@ class GF_Tripleseat extends GFFeedAddOn
     }
 
     /**
+     * Map the feed's custom field rows into Tripleseat's nested custom field attributes.
+     *
+     * Each row pairs a Tripleseat custom field ID with a form field. Tripleseat expects
+     * lead[custom_field_values_attributes][n][custom_field_id] and [value]; rows with a
+     * non-numeric ID or an empty value are skipped. For a drop-down custom field the
+     * value must match one of Tripleseat's options exactly.
+     *
+     * @param array $feed  The feed object.
+     * @param array $form  The form object.
+     * @param array $entry The entry object.
+     *
+     * @return array
+     */
+    private function map_custom_field_values($feed, $form, $entry)
+    {
+        $values = [];
+        $index  = 0;
+
+        foreach ($this->get_generic_map_fields($feed, 'customFields') as $custom_field_id => $field_id) {
+            $custom_field_id = trim((string) $custom_field_id);
+
+            if (rgblank($field_id) || ! ctype_digit($custom_field_id)) {
+                continue;
+            }
+
+            $value = trim((string) $this->get_field_value($form, $entry, $field_id));
+
+            if ($value === '') {
+                continue;
+            }
+
+            $values["lead[custom_field_values_attributes][{$index}][custom_field_id]"] = $custom_field_id;
+            $values["lead[custom_field_values_attributes][{$index}][value]"]           = $value;
+            $index++;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Build "Label: value" lines for the feed's extra information rows.
+     *
+     * Lets a form send answers Tripleseat has no lead field for (e.g. "How did you
+     * hear about us?") by appending them to Additional Information. Empty answers are
+     * left out.
+     *
+     * @param array $feed  The feed object.
+     * @param array $form  The form object.
+     * @param array $entry The entry object.
+     *
+     * @return string
+     */
+    private function build_extra_information($feed, $form, $entry)
+    {
+        $lines = [];
+
+        foreach ($this->get_generic_map_fields($feed, 'extraInformation') as $label => $field_id) {
+            if (rgblank($field_id)) {
+                continue;
+            }
+
+            $value = trim((string) $this->get_field_value($form, $entry, $field_id));
+
+            if ($value === '') {
+                continue;
+            }
+
+            $label   = trim((string) $label);
+            $lines[] = $label === '' ? $value : "{$label}: {$value}";
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
      * Resolve the API endpoint, enforcing HTTPS so lead PII is never sent in cleartext.
      *
      * Falls back to the default endpoint if the configured value is empty or not HTTPS.
@@ -384,6 +467,44 @@ class GF_Tripleseat extends GFFeedAddOn
                         'name'      => 'leadFields',
                         'type'      => 'field_map',
                         'field_map' => $this->lead_field_map(),
+                    ],
+                ],
+            ],
+            [
+                'title'       => esc_html__('Custom Fields', 'gravityformstripleseat'),
+                'description' => esc_html__('Send form fields to Tripleseat custom fields. Add a row per custom field: enter the Tripleseat custom field ID as the key and pick the form field that holds its value. For a drop-down custom field, the form field\'s values must match Tripleseat\'s options exactly.', 'gravityformstripleseat'),
+                'fields'      => [
+                    [
+                        'name'        => 'customFields',
+                        'type'        => 'generic_map',
+                        'key_field'   => [
+                            'title'        => esc_html__('Tripleseat Custom Field ID', 'gravityformstripleseat'),
+                            'allow_custom' => true,
+                            'choices'      => [],
+                        ],
+                        'value_field' => [
+                            'title'        => esc_html__('Form Field', 'gravityformstripleseat'),
+                            'allow_custom' => false,
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'title'       => esc_html__('Extra Information', 'gravityformstripleseat'),
+                'description' => esc_html__('Append answers that have no Tripleseat lead field, such as "How did you hear about us?", to Additional Information. Each row adds a "Label: answer" line; empty answers are skipped.', 'gravityformstripleseat'),
+                'fields'      => [
+                    [
+                        'name'        => 'extraInformation',
+                        'type'        => 'generic_map',
+                        'key_field'   => [
+                            'title'        => esc_html__('Label', 'gravityformstripleseat'),
+                            'allow_custom' => true,
+                            'choices'      => [],
+                        ],
+                        'value_field' => [
+                            'title'        => esc_html__('Form Field', 'gravityformstripleseat'),
+                            'allow_custom' => false,
+                        ],
                     ],
                 ],
             ],

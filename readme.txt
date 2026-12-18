@@ -4,7 +4,7 @@ Tags: gravity forms, tripleseat, leads, crm, utm
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,15 @@ On submission the campaign values appear on the Tripleseat Lead Details page and
 reporting. Empty values are omitted from the request.
 
 == Changelog ==
+
+= 1.3.0 =
+* Add Tripleseat custom fields. A new Custom Fields section on the feed maps a
+  Tripleseat custom field ID to a form field and sends it as
+  lead[custom_field_values_attributes]. For a drop-down custom field the form
+  values must match Tripleseat's options exactly.
+* Add Extra Information. Answers with no Tripleseat lead field (such as "How did
+  you hear about us?") can be appended to Additional Information as
+  "Label: answer" lines. Empty answers are skipped.
 
 = 1.2.0 =
 * Add failure notifications. When a submission can't be delivered to Tripleseat —
